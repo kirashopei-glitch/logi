@@ -1,0 +1,74 @@
+================================================================================
+Railway で「在庫検索 MVP」をデプロイする手順（日本語）
+================================================================================
+前提となるファイルはこのフォルダ直下にあります。
+  Dockerfile
+  requirements-stock.txt
+  stock_lookup_app_mvp.py
+  railway.json   （DOCKERFILE ビルドと /health ヘルスチェック用）
+
+
+◇ 事前確認（進めずに済ませる）
+--------------------------------------------------------------------------------
+1. staff.yogibo.jp が、Railway の出口（海外／クラウドIP）からアクセスできるか
+   IP制限のみのサイトだと、このアプリのブラウザ自動ログインは失敗します。
+2. GitHub 等にプッシュするリポジトリに .env を含めない（秘密は Railway の Variables のみ）
+
+
+◇ 手順概要
+--------------------------------------------------------------------------------
+1) GitHub にこのアプリ一式をコミット・プッシュする
+   （モノレポの場合は「root をどこにするか」だけ下の ★ を読む）
+
+2) https://railway.app にログイン（GitHub 連携推奨）
+
+3) New Project → Deploy from GitHub → 対象リポジトリを選択
+
+4) 作成されたサービスを開く
+   • Settings → Source
+     ★ モノレポでこの MVP だけを出したいとき:
+       Root Directory に「Dockerfile と stock_lookup_app_mvp.py があるフォルダ」を指定
+       例: リポジトリ直下がこの README がある場所なら空欄のまま
+   • Variables（または Variables タブ）に次を追加（Raw / 名前＝値）:
+       YOGIBO_STOCK_USER     = （社内在庫のログインID）
+       YOGIBO_STOCK_PASS     = （パスワード）
+     任意:
+       YOGIBO_STOCK_URL      = https://staff.yogibo.jp/stock/all.php
+   • PORT は Railway が自動注入するので、通常は自分で設定しなくてよいです。
+
+5) Deploy が通るまで待つ（Docker ビルドの初回は数分かかることがあります）
+
+6) Settings → Networking → Generate Domain（公開 HTTPS の URL が付きます）
+
+7) 動作確認
+   ブラウザで https://（付与されたドメイン）/health
+     → {"status":"ok"}
+   同じオリジンの https://（付与されたドメイン）/
+     → 在庫検索の画面
+
+
+◇ メンバーへの共有文言（例）
+--------------------------------------------------------------------------------
+「社内在庫をブラウザから検索するツールです。次の URL を開いて商品コードを入力してください。
+　https://xxxxxxxx.up.railway.app/
+　（ブックマーク推奨）」
+
+
+◇ ビルド・起動が失敗しやすい原因
+--------------------------------------------------------------------------------
+• メモリ不足（Chromium使用）→ Railway のプランでメモリを増やすか、サービス設定を確認
+• YOGIBO_STOCK_* 未設定 → 変数スペル・「本当にその環境に入っているか」を確認
+• staff 側がクラウドIPを拒否 → 情シスで許可または社内ホストでの運用へ切り替え
+
+
+◇ Dockerfile / Playwright のバージョン
+--------------------------------------------------------------------------------
+requirements-stock.txt の playwright== と Dockerfile の FROM タグは揃えてあります。
+片方だけ上げると不具合の原因になるので、両方とも同じ公式タグで更新してください。
+https://playwright.dev/python/docs/docker
+
+
+◇ 参照
+--------------------------------------------------------------------------------
+Config as code: https://docs.railway.com/reference/config-as-code
+Docker builds: https://docs.railway.com/builds/dockerfiles

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>アクションプラン3 — 国内生産網 進捗（日付切替）</title>
+  <style>
+    :root {
+      --header-bg: #5a5a5a;
+      --header-fg: #fff;
+      --report-header-bg: #fff2a8;
+      --border: #222;
+      --row-alt: #f9f9f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+      margin: 0;
+      padding: 1.25rem 1.5rem 2rem;
+      color: #111;
+      background: #eee;
+    }
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 0.75rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .toolbar label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    input[type="date"] {
+      font: inherit;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid #999;
+      border-radius: 3px;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #555;
+      max-width: 36rem;
+      line-height: 1.45;
+    }
+    .wrap {
+      overflow-x: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 720px;
+      font-size: 0.875rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.6rem;
+      vertical-align: top;
+      text-align: left;
+    }
+    thead th {
+      background: var(--header-bg);
+      color: var(--header-fg);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    thead th.report-col {
+      background: var(--report-header-bg);
+      color: #111;
+    }
+    tbody tr:nth-child(even) td:not(.cat-cell) {
+      background: var(--row-alt);
+    }
+    .cat-cell {
+      background: #e8e8e8;
+      font-weight: 600;
+      width: 11rem;
+      min-width: 9rem;
+    }
+    .task { width: 22%; }
+    .owner { width: 6rem; white-space: nowrap; }
+    .report { line-height: 1.5; }
+    .report .lbl { color: #333; font-size: 0.8rem; }
+    .empty-msg {
+      padding: 1.5rem;
+      background: #fff3cd;
+      border: 1px solid #ccc;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .emph { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>アクションプラン3：国内生産網を戦略的に改善する — 週次進捗</h1>
+
+  <div class="toolbar">
+    <label>
+      基準日
+      <input type="date" id="pickDate" />
+    </label>
+    <span id="dateLabel" class="hint"></span>
+  </div>
+  <p class="hint">
+    表示したい週の「報告日」を選ぶと、その日付で登録した進捗が表示されます。別の日付のデータを足す場合は、本ファイル内の <code>PROGRESS_BY_DATE</code> に同じ形式で追加してください。
+  </p>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>大項目</th>
+          <th class="task">実施事項</th>
+          <th class="owner">担当</th>
+          <th class="report-col" id="reportHeader">報告</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div id="noData" class="empty-msg" hidden></div>
+
+  <script>
+    /**
+     * キーは ISO 日付 (YYYY-MM-DD)。その日の週次報告スナップショット。
+     * 新しい週を追加する際は、ここにオブジェクトを1つ足してください。
+     */
+    const PROGRESS_BY_DATE = {
+      "2026-04-10": {
+        rows: [
+          {
+            task: "ピロー系商品の国内充填実現",
+            owner: "",
+            report: "次回の提案準備（サンプル依頼）",
+            next: "次回の提案準備（サンプル依頼）"
+          },
+          {
+            task: "Standardソファのビーズ原価改定",
+            owner: "",
+            report: "中東情勢による影響範囲確認中",
+            next: "同上"
+          },
+          {
+            task: "新ビーズの供給実現",
+            owner: "",
+            report: "中東情勢による影響範囲確認中",
+            next: "ハイメトレン・エペランXL　単価再確認中"
+          },
+          {
+            task: "資材改定の実現（茶袋代替ポリ袋）",
+            owner: "",
+            report: "サンプルは当初の予定通りくらいで進んでおり、4/下旬頃の予定",
+            next: ""
+          },
+          {
+            task: "資材改定の実現（穴無し袋）",
+            owner: "",
+            report: "穴無し袋　使用状況確認（1重・2重等）",
+            next: "穴無し袋　使用状況＋値上げ状況確認"
+          },
+          {
+            task: "ビーズリサイクルの実現構築と社内連携",
+            owner: "",
+            report: "買取価格の確認、リサイクルフローの検討",
+            next: "買取価格の確認、リサイクルフローの検討"
+          }
+        ]
+      }
+    };
+
+    const MAJOR_TITLE = "国内生産網を戦略的に改善する";
+
+    const pick = document.getElementById("pickDate");
+    const tbody = document.getElementById("tbody");
+    const reportHeader = document.getElementById("reportHeader");
+    const noData = document.getElementById("noData");
+    const dateLabel = document.getElementById("dateLabel");
+
+    function formatMd(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${m}/${d} 報告`;
+    }
+
+    function render() {
+      const iso = pick.value;
+      const snap = PROGRESS_BY_DATE[iso];
+      dateLabel.textContent = iso
+        ? `選択中: ${iso.replaceAll("-", "/")}`
+        : "";
+
+      reportHeader.textContent = iso ? formatMd(iso) : "報告";
+
+      tbody.innerHTML = "";
+      if (!snap || !snap.rows || !snap.rows.length) {
+        noData.hidden = false;
+        noData.textContent = iso
+          ? `「${iso}」の進捗データがありません。PROGRESS_BY_DATE に "${iso}" のエントリを追加してください。`
+          : "日付を選択してください。";
+        return;
+      }
+
+      noData.hidden = true;
+      const nRows = snap.rows.length;
+      snap.rows.forEach((row, i) => {
+        const tr = document.createElement("tr");
+        if (i === 0) {
+          const tdCat = document.createElement("td");
+          tdCat.className = "cat-cell";
+          tdCat.rowSpan = nRows;
+          tdCat.textContent = MAJOR_TITLE;
+          tr.appendChild(tdCat);
+        }
+        const tdTask = document.createElement("td");
+        tdTask.className = "task";
+        tdTask.textContent = row.task;
+
+        const tdOwner = document.createElement("td");
+        tdOwner.className = "owner";
+        tdOwner.textContent = row.owner || "—";
+
+        const tdRep = document.createElement("td");
+        tdRep.className = "report";
+        const r = row.report ? `<div><span class="lbl">報告：</span>${escapeHtml(row.report)}</div>` : "";
+        const n = row.next
+          ? `<div style="margin-top:0.35rem"><span class="lbl">来週予定：</span>${escapeHtml(row.next)}</div>`
+          : row.next === ""
+          ? `<div style="margin-top:0.35rem"><span class="lbl">来週予定：</span>—</div>`
+          : "";
+        tdRep.innerHTML = r + n;
+
+        tr.appendChild(tdTask);
+        tr.appendChild(tdOwner);
+        tr.appendChild(tdRep);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement("div");
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    const dates = Object.keys(PROGRESS_BY_DATE).sort();
+    pick.value = dates.length ? dates[dates.length - 1] : "";
+    pick.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

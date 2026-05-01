@@ -1,0 +1,76 @@
+================================================================================
+B. クラウド常設デプロイ（いつでも同じ HTTPS で共有）
+================================================================================
+対象ファイル: Dockerfile / requirements-stock.txt / stock_lookup_app_mvp.py
+（Dockerfile と同じフォルダからビルドする）
+
+Railway を使う場合は手順のみをまとめた RAILWAY_DEPLOY_JA.txt を開いてください。
+
+◇ 進める前に必ず確認すること
+--------------------------------------------------------------------------------
+■ staff.yogibo.jp が「クラウドの出口IPからも閲覧できるか」情報システムに確認してください。
+  許可リスト（IP制限やVPNのみ）だけの場合、この方式では Playwright のログインに失敗します。
+■ 画面上に広くリンクを張るほど、「在庫APIを第三者に使われる」リスクがあります。
+  共有範囲・利用規約は社内ポリシーに合わせてください。
+
+
+◇ 共通: コンテナへ渡す環境変数（ダッシュボードの Environment / Variables に設定）
+--------------------------------------------------------------------------------
+必須:
+  YOGIBO_STOCK_USER   （社内在庫のログインID）
+  YOGIBO_STOCK_PASS   （同上パスワード）
+
+任意:
+  YOGIBO_STOCK_URL    （既定: https://staff.yogibo.jp/stock/all.php）
+
+プラットフォーム側で自動設定されることが多い:
+  PORT                （コンテナが待ち受けるポート。 Dockerfile の CMD が参照します）
+
+ローカルの .env は git / イメージに含めないでください。
+
+
+◇ 確認用エンドポイント
+--------------------------------------------------------------------------------
+  GET https://あなたのドメイン/health       → {"status":"ok"}
+  GET https://あなたのドメイン/           → 検索ページ（HTML）
+  POST https://あなたのドメイン/api/stock/search  JSON {"product_code":"..."}
+
+
+◇ Railway での概要手順（例）
+--------------------------------------------------------------------------------
+1. https://railway.app にログイン
+2. New Project → Deploy from GitHub（または Docker イメージを指定）
+   ・リポジトリのルートに Dockerfile がこのプロジェクトだけの場合、そのまま検出されます
+   ・モノレポのときは Dockerfile のあるサブフォルダをサービスの Root と指定してください
+3. Variables に YOGIBO_STOCK_* を追加
+4. Settings → Networking → Generate Domain（公開HTTPSが付きます）
+5. 表示された HTTPS URL を社内共有（例: https://something.up.railway.app）
+
+
+◇ Render での概要手順（例）
+--------------------------------------------------------------------------------
+1. https://render.com で Web Service を新規
+2. リポジトリを接続、Environment: Docker（Dockerfile ビルド）
+3. Instance の Environment に YOGIBO_STOCK_* を追加
+4. デプロイ完了後に表示される HTTPS URL を共有
+
+
+◇ Fly.io での概要手順（Docker 前提）
+--------------------------------------------------------------------------------
+  fly launch     （ Dockerfile を検知して設定）
+  fly secrets set YOGIBO_STOCK_USER=... YOGIBO_STOCK_PASS=...
+  fly deploy
+
+発行される https://<app-name>.fly.dev を共有。
+
+
+◇ メモリについて
+--------------------------------------------------------------------------------
+Chromium 利用のため、無料ティアでは メモリ不足で落ちることがあります。
+落ちる場合はプラン増強（例 512MB 以上推奨）を検討してください。
+
+
+◇ Playwright イメージのバージョン
+--------------------------------------------------------------------------------
+requirements-stock.txt の playwright== と Dockerfile の FROM タグは揃えること。
+変更時は両方とも https://playwright.dev/python/docs/docker を確認。

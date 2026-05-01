@@ -1,0 +1,11 @@
+{
+  "name": "mobile-dashboard-monorepo",
+  "private": true,
+  "scripts": {
+    "backend:install": "python -m pip install -r backend/requirements.txt",
+    "backend:dev": "python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000",
+    "mobile:install": "cd mobile && npm install",
+    "mobile:start": "cd mobile && npm run start"
+  }
+}
+

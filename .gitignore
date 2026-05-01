@@ -1,0 +1,37 @@
+# Credentials (Railway では Variables にだけ設定すること)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+.project/
+.idea/
+.claude/
+
+# 計画外の巨大スプレッドシート
+*.xlsx
+
+# report-app と weekly-report は直下に別 .git を持つ（親では追跡しない）
+report-app/
+weekly-report/
+
+# Node / Electron / ネイティブ成果物（常に無視）
+**/node_modules/
+**/dist/
+**/release/
+**/out/
+**/win-unpacked/
+*.pak
+*.asar
+**/locales/*.pak
+
+# 議事録・ローカル用ツール（リポには載せない。載せたい場合は対応する行を削除）
+穴無し袋抽出ツール/
+議事録/
+*.pdf
+*.docx

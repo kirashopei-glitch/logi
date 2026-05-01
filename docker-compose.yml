@@ -1,0 +1,11 @@
+# 動作確認: 同フォルダに .env（YOGIBO_STOCK_*）を用意してから
+# docker compose up --build
+services:
+  stock-mvp:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      PORT: "8000"
